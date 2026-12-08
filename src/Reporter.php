@@ -20,6 +20,7 @@ use Qase\PhpCommons\Loggers\Logger;
 use Qase\PhpCommons\Models\Relation;
 use Qase\PhpCommons\Models\Result;
 use Qase\PhpCommons\Models\Step;
+use Qase\PhpCommons\Reporters\ReporterFactory;
 use Qase\PhpCommons\Utils\Signature;
 
 class Reporter extends Extension
@@ -40,7 +41,6 @@ class Reporter extends Extension
         Events::STEP_AFTER => 'afterStep',
         Events::TEST_FAIL => 'failTest',
         Events::TEST_ERROR => 'errorTest',
-        Events::TEST_PARSED => 'parsedTest',
         Events::TEST_INCOMPLETE => 'incompleteTest',
         Events::TEST_SKIPPED => 'skippedTest',
         Events::TEST_WARNING => 'warningTest',
@@ -54,7 +54,11 @@ class Reporter extends Extension
     {
         parent::_initialize();
         $this->reporter = SingletonCoreReporter::getInstance();
-        $this->attributeParser = new AttributeParser(new Logger(), new AttributeReader());
+        // createLogger() honours the logging settings; commons before 2.1.24 does not have it
+        $logger = method_exists(ReporterFactory::class, 'createLogger')
+            ? ReporterFactory::createLogger()
+            : new Logger();
+        $this->attributeParser = new AttributeParser($logger, new AttributeReader());
     }
 
     public function moduleInit(SuiteEvent $event): void
@@ -116,11 +120,6 @@ class Reporter extends Extension
         $this->setTestFailed($event);
     }
 
-    public function parsedTest(TestEvent $event): void
-    {
-        print "Test parsed\n";
-    }
-
     public function incompleteTest(FailEvent $event): void
     {
         $this->setTestFailed($event);
@@ -179,8 +178,11 @@ class Reporter extends Extension
     private function updateResultWithFailure(FailEvent $event, string $status): void
     {
         $this->currentResult->execution->setStatus($status);
-        $this->currentResult->execution->setStackTrace($event->getFail()->getTraceAsString());
-        $this->currentResult->message .= $event->getFail()->getMessage();
+        $fail = $event->getFail();
+        $this->currentResult->execution->setStackTrace(
+            sprintf("%s: %s\n\n%s", get_class($fail), $fail->getMessage(), $fail->getTraceAsString())
+        );
+        $this->currentResult->message .= $fail->getMessage();
     }
 
     private function getClassName(TestEvent $event): string
