@@ -16,7 +16,6 @@ use Qase\Codeception\Attributes\AttributeParserInterface;
 use Qase\Codeception\Attributes\AttributeReader;
 use Qase\Codeception\Models\Metadata;
 use Qase\PhpCommons\Interfaces\ReporterInterface;
-use Qase\PhpCommons\Loggers\Logger;
 use Qase\PhpCommons\Models\Relation;
 use Qase\PhpCommons\Models\Result;
 use Qase\PhpCommons\Models\Step;
@@ -54,10 +53,7 @@ class Reporter extends Extension
     {
         parent::_initialize();
         $this->reporter = SingletonCoreReporter::getInstance();
-        // createLogger() honours the logging settings; commons before 2.1.24 does not have it
-        $logger = method_exists(ReporterFactory::class, 'createLogger')
-            ? ReporterFactory::createLogger()
-            : new Logger();
+        $logger = ReporterFactory::createLogger();
         $this->attributeParser = new AttributeParser($logger, new AttributeReader());
     }
 
