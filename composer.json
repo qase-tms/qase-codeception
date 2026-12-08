@@ -19,7 +19,7 @@
   ],
   "require": {
     "php": "^8.0",
-    "qase/php-commons": "^2.1.18",
+    "qase/php-commons": "^2.1.24",
     "codeception/codeception": "^5.2"
   },
   "autoload": {

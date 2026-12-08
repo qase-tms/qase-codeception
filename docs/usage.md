@@ -6,6 +6,9 @@ Qase Codeception Reporter allows you to automatically publish test results to Qa
 
 ## Annotations
 
+Attributes are read from Cest and Unit test methods (and their classes). Cept and Gherkin (`.feature`) tests have no
+class to read them from, so they are reported without Qase metadata.
+
 ### Core Annotations
 
 #### QaseId
@@ -136,6 +139,7 @@ public function testCrossBrowser(): void
 namespace Tests\Unit;
 
 use Qase\Codeception\Attributes\QaseId;
+use Qase\Codeception\Attributes\QaseIds;
 use Qase\Codeception\Attributes\Title;
 use Qase\Codeception\Attributes\Suite;
 use Qase\Codeception\Attributes\Field;
@@ -295,6 +299,7 @@ QASE_MODE=testops ./vendor/bin/codecept run functional
 namespace Tests\Unit;
 
 use Qase\Codeception\Attributes\QaseId;
+use Qase\Codeception\Attributes\QaseIds;
 use Qase\Codeception\Attributes\Title;
 use Qase\Codeception\Attributes\Suite;
 use Qase\Codeception\Attributes\Field;
