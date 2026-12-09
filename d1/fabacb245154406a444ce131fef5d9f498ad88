@@ -1,0 +1,19 @@
+composer.lock
+  s_9acf6d2f8bca91::t_4b38babed70e41 95,99,103-104,108,111-113,143,151,371,375,379-380,385-386,479,495,499,503,507-508,563,579,583,587,591-592,682,698,1748,1752,1756-1757,1798,1800,1804,1808,1812-1813,1854,1856,1980,1984,1988-1989,2001-2008,2011-2017,2052,2054,3178,3182,3186-3187,3200,3225,3245
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d1fabacb245154406a444ce131fef5d9f498ad88",
+  "prompts": {},
+  "sessions": {
+    "s_9acf6d2f8bca91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5edca448-4289-4e3b-803a-0d47f1398495",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Dmitrii Gridnev <dgridnev@qase.io>"
+    }
+  }
+}
