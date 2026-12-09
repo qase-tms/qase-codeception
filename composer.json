@@ -19,7 +19,7 @@
   ],
   "require": {
     "php": "^8.0",
-    "qase/php-commons": "^2.1.24",
+    "qase/php-commons": "^2.2.0",
     "codeception/codeception": "^5.2"
   },
   "autoload": {
@@ -32,7 +32,7 @@
       "Tests\\": "tests/"
     }
   },
-  "version": "2.1.6",
+  "version": "2.2.0",
   "config": {
     "optimize-autoloader": true,
     "platform": {

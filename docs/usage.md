@@ -255,6 +255,19 @@ class LoginCest
 }
 ```
 
+## Groups, incomplete tests and failure screenshots
+
+Three options, all off by default, change how Codeception's own data is reported (see the
+[configuration reference](https://github.com/qase-tms/qase-php-commons/blob/main/README.md#framework-options)):
+
+- `framework.tagsFromGroups` (`QASE_FRAMEWORK_TAGS_FROM_GROUPS=true`): the test's `@group` and `#[Group]` values,
+  including the class-level ones, are sent as Qase tags, merged with `#[Tags]` without duplicates;
+- `framework.incompleteAsSkipped` (`QASE_FRAMEWORK_INCOMPLETE_AS_SKIPPED=true`): a test marked incomplete, for
+  example with `$scenario->incomplete()`, is reported as `skipped` instead of `failed`;
+- `framework.attachFailureArtifacts` (`QASE_FRAMEWORK_ATTACH_FAILURE_ARTIFACTS=true`): a failed test gets the files
+  that modules saved for the failure in `tests/_output`, such as the WebDriver screenshot (`.png`) and page source
+  (`.html`), as attachments.
+
 ## Running Tests
 
 ### Basic Run
