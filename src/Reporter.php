@@ -16,6 +16,7 @@ use Qase\Codeception\Attributes\AttributeParserInterface;
 use Qase\Codeception\Attributes\AttributeReader;
 use Qase\Codeception\Models\Metadata;
 use Qase\PhpCommons\Interfaces\ReporterInterface;
+use Qase\PhpCommons\Models\Attachment;
 use Qase\PhpCommons\Models\Relation;
 use Qase\PhpCommons\Models\Result;
 use Qase\PhpCommons\Models\Step;
@@ -33,6 +34,9 @@ class Reporter extends Extension
     private ReporterInterface $reporter;
     private ?Result $currentResult = null;
     private AttributeParserInterface $attributeParser;
+    private bool $tagsFromGroups = false;
+    private bool $incompleteAsSkipped = false;
+    private bool $attachFailureArtifacts = false;
 
     public static array $events = [
         Events::MODULE_INIT => 'moduleInit',
@@ -53,6 +57,10 @@ class Reporter extends Extension
     {
         parent::_initialize();
         $this->reporter = SingletonCoreReporter::getInstance();
+        $framework = ReporterFactory::loadConfig()->framework;
+        $this->tagsFromGroups = $framework->getTagsFromGroups();
+        $this->incompleteAsSkipped = $framework->getIncompleteAsSkipped();
+        $this->attachFailureArtifacts = $framework->getAttachFailureArtifacts();
         $logger = ReporterFactory::createLogger();
         $this->attributeParser = new AttributeParser($logger, new AttributeReader());
     }
@@ -83,7 +91,9 @@ class Reporter extends Extension
         $result->title = $metadata->title ?? $test->getName();
         $result->params = $metadata->parameters;
         $result->fields = $metadata->fields;
-        $result->tags = $metadata->tags;
+        $result->tags = $this->tagsFromGroups
+            ? array_values(array_unique([...$metadata->tags, ...$test->getMetadata()->getGroups()]))
+            : $metadata->tags;
         $result->signature = $this->createSignature($event, $metadata->qaseIds, $metadata->parameters);
         $result->execution->thread = "main";
         $result->relations = $relation;
@@ -118,6 +128,11 @@ class Reporter extends Extension
 
     public function incompleteTest(FailEvent $event): void
     {
+        if ($this->incompleteAsSkipped) {
+            $this->updateResultWithFailure($event, self::STATUS_SKIPPED);
+            return;
+        }
+
         $this->setTestFailed($event);
     }
 
@@ -143,6 +158,10 @@ class Reporter extends Extension
 
     public function endTest(TestEvent $event): void
     {
+        if ($this->attachFailureArtifacts) {
+            $this->attachFailureArtifacts($event);
+        }
+
         $this->currentResult->execution->finish();
         $this->reporter->addResult($this->currentResult);
         $this->currentResult = null;
@@ -151,6 +170,22 @@ class Reporter extends Extension
     public function sendResults(PrintResultEvent $event): void
     {
         $this->reporter->completeRun();
+    }
+
+    // Modules such as WebDriver save a screenshot and the page source in their _failed() hook,
+    // which runs on the fail event; by the end event the test's metadata lists them as reports
+    private function attachFailureArtifacts(TestEvent $event): void
+    {
+        $status = $this->currentResult->execution->getStatus();
+        if ($status !== self::STATUS_FAILED && $status !== self::STATUS_INVALID) {
+            return;
+        }
+
+        foreach ($event->getTest()->getMetadata()->getReports() as $report) {
+            if (is_string($report) && is_file($report)) {
+                $this->currentResult->attachments[] = Attachment::createFileAttachment($report);
+            }
+        }
     }
 
     private function createSignature(TestEvent $event, ?array $ids = null, ?array $params = null): string
